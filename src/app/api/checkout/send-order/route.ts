@@ -26,7 +26,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { products } from '@/lib/products';
+import { products, getPackSizeLabel } from '@/lib/products';
 import { sendCartOrder } from '@/lib/email';
 
 // ── Shipping logic ──────────────────────────────────────────────────────────
@@ -145,7 +145,7 @@ export async function POST(req: NextRequest) {
 
     validatedItems.push({
       name: product.name,
-      size: item.size as string,
+      size: getPackSizeLabel(product, item.size as '50g' | '100g' | '200g'),
       quantity: qty,
       unitPrice,
     });

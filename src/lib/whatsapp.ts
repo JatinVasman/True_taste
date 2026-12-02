@@ -8,6 +8,7 @@
  */
 
 import type { CartItem } from './cart';
+import { getPackSizeLabelById } from './products';
 
 // Default WhatsApp business number for True Taste (India: +91 8810303231)
 export const DEFAULT_WHATSAPP_PHONE =
@@ -126,7 +127,7 @@ export function buildCartWhatsAppMessage({
   items.forEach((item, index) => {
     const itemTotal = item.unitPrice * item.quantity;
     lines.push(
-      `${index + 1}. *${item.name}* (${item.size}) × ${item.quantity} = ₹${itemTotal}`
+      `${index + 1}. *${item.name}* (${getPackSizeLabelById(item.productId, item.size)}) × ${item.quantity} = ₹${itemTotal}`
     );
   });
 

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Leaf } from 'lucide-react';
 import { useCartStore } from '@/lib/cart';
+import { getPackSizeLabelById } from '@/lib/products';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { buildCartWhatsAppMessage, redirectToWhatsApp } from '@/lib/whatsapp';
 
@@ -94,7 +95,7 @@ export default function CartClient() {
                       >
                         <Image
                           src={item.image}
-                          alt={`${item.name} ${item.size}`}
+                          alt={`${item.name} ${getPackSizeLabelById(item.productId, item.size)}`}
                           fill
                           className="object-cover"
                           sizes="72px"
@@ -107,7 +108,7 @@ export default function CartClient() {
                           {item.name}
                         </p>
                         <p className="font-lato text-[0.7rem] font-bold uppercase tracking-wider text-[#7AA33E] mt-0.5">
-                          {item.size} pack
+                          {getPackSizeLabelById(item.productId, item.size)} pack
                         </p>
                         <p className="font-lato text-xs text-[#7a6b4e] mt-1">
                           ₹{item.unitPrice} each
@@ -184,7 +185,7 @@ export default function CartClient() {
                   {items.map((item) => (
                     <div key={item.key} className="flex items-center justify-between">
                       <p className="font-lato text-xs text-[#7a6b4e] truncate mr-2">
-                        {item.name} ({item.size}) × {item.quantity}
+                        {item.name} ({getPackSizeLabelById(item.productId, item.size)}) × {item.quantity}
                       </p>
                       <p className="font-lato text-xs font-bold text-[#2E5E2E] flex-shrink-0">
                         ₹{item.unitPrice * item.quantity}

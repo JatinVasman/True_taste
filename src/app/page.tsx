@@ -8,6 +8,10 @@ import AnimatedSection from '@/components/AnimatedSection';
 import ProductCard from '@/components/ProductCard';
 import { products } from '@/lib/products';
 
+// The editorial collection grid (1 featured + 2×2) is designed for the five
+// single spices; combos are listed on /products.
+const coreProducts = products.filter((p) => p.category !== 'combo');
+
 const qualityPillars = [
   { icon: Leaf, title: '100% Natural', description: 'No additives, no preservatives — only nature\'s finest.' },
   { icon: Sparkles, title: 'Premium Quality', description: 'Carefully selected for unmatched aroma and purity.' },
@@ -306,7 +310,7 @@ export default function HomePage() {
               className="lg:col-span-5"
             >
               <ProductCard
-                product={products[0]}
+                product={coreProducts[0]}
                 variant="featured"
                 className="h-full"
               />
@@ -314,7 +318,7 @@ export default function HomePage() {
 
             {/* RIGHT — 2×2 standard grid */}
             <div className="lg:col-span-7 grid grid-cols-2 gap-5">
-              {products.slice(1).map((product, i) => (
+              {coreProducts.slice(1).map((product, i) => (
                 <AnimatedSection
                   key={product.id}
                   delay={0.12 + i * 0.07}
