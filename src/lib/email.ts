@@ -4,15 +4,16 @@
  * Server-side ONLY. Never import this in client components.
  *
  * Sender domain:  truetaste.in (verified in Resend dashboard)
- * Support email:  delhiwally@gmial.com  (reply-to / contact)
+ * Support email:  delhiwally@gmail.com  (reply-to / contact)
  *
  * Usage:
- *   import { sendOrderConfirmation, sendContactNotification } from '@/lib/email';
+ *   import { sendCartOrder, sendContactNotification } from '@/lib/email';
  *
  * The RESEND_API_KEY must be set server-side only (never NEXT_PUBLIC_).
  */
 
 import { Resend } from 'resend';
+import { SITE_URL } from '@/lib/site';
 
 // ── Singleton Resend client ────────────────────────────────────────────────
 
@@ -31,32 +32,9 @@ function getResend(): Resend {
 
 const FROM_EMAIL =
   process.env.RESEND_FROM_EMAIL ?? 'Delhi Wally <noreply@truetaste.in>';
-const SUPPORT_EMAIL = 'delhiwally@gmial.com';
-const SITE_URL = 'https://truetaste.in';
+const SUPPORT_EMAIL = 'delhiwally@gmail.com';
 
 // ── Types ──────────────────────────────────────────────────────────────────
-
-export interface OrderItemForEmail {
-  name: string;
-  size: string;
-  quantity: number;
-  unitPrice: number;
-}
-
-export interface OrderConfirmationData {
-  customerName: string;
-  customerEmail: string;
-  orderId: string;
-  razorpayOrderId: string;
-  razorpayPaymentId: string;
-  orderDate: string; // ISO string
-  items: OrderItemForEmail[];
-  subtotal: number;
-  shippingCharge: number;
-  totalAmount: number;
-  paymentStatus: string;
-  shippingAddress?: string;
-}
 
 export interface ContactNotificationData {
   customerName: string;
@@ -74,10 +52,6 @@ export interface EmailResult {
 
 // ── HTML helpers ───────────────────────────────────────────────────────────
 
-function formatCurrency(paise: number): string {
-  return `₹${(paise / 100).toFixed(2)}`;
-}
-
 function formatDate(isoString: string): string {
   return new Date(isoString).toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -86,225 +60,40 @@ function formatDate(isoString: string): string {
   });
 }
 
-// ── Order Confirmation Email ───────────────────────────────────────────────
+// ── HTML escaping ─────────────────────────────────────────────────────────
+// Every customer-supplied value is escaped before it goes into an HTML email,
+// so a name or message can't inject links or markup into mail we send from
+// our own domain.
 
-function buildOrderConfirmationHtml(data: OrderConfirmationData): string {
-  const {
-    customerName,
-    orderId,
-    razorpayPaymentId,
-    orderDate,
-    items,
-    subtotal,
-    shippingCharge,
-    totalAmount,
-    paymentStatus,
-    shippingAddress,
-  } = data;
-
-  const itemRows = items
-    .map(
-      (item) => `
-      <tr>
-        <td style="padding:10px 0;border-bottom:1px solid #f0e8d8;color:#2E5E2E;font-family:Georgia,serif;font-size:15px;">
-          ${item.name} (${item.size})
-        </td>
-        <td style="padding:10px 0;border-bottom:1px solid #f0e8d8;text-align:center;color:#7a6b4e;font-size:14px;">
-          × ${item.quantity}
-        </td>
-        <td style="padding:10px 0;border-bottom:1px solid #f0e8d8;text-align:right;color:#2E5E2E;font-weight:bold;font-size:14px;">
-          ${formatCurrency(item.unitPrice * item.quantity * 100)}
-        </td>
-      </tr>`
-    )
-    .join('');
-
-  return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Order Confirmation — Delhi Wally</title>
-</head>
-<body style="margin:0;padding:0;background:#FFF8EF;font-family:Arial,Helvetica,sans-serif;">
-
-  <!-- Wrapper -->
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFF8EF;padding:32px 16px;">
-    <tr>
-      <td align="center">
-        <!-- Card -->
-        <table width="600" cellpadding="0" cellspacing="0" style="background:#FFFDF8;border-radius:16px;border:1px solid #e8dcc8;max-width:600px;width:100%;">
-
-          <!-- Header -->
-          <tr>
-            <td style="background:#2E5E2E;border-radius:16px 16px 0 0;padding:32px 40px;text-align:center;">
-              <p style="margin:0 0 6px 0;font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#F2E6C9;opacity:0.7;">Pure Spices, True Love</p>
-              <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:700;color:#F2E6C9;">Delhi Wally</h1>
-            </td>
-          </tr>
-
-          <!-- Body -->
-          <tr>
-            <td style="padding:36px 40px;">
-
-              <!-- Status badge -->
-              <div style="background:rgba(122,163,62,0.12);border:1px solid rgba(122,163,62,0.3);border-radius:50px;display:inline-block;padding:6px 18px;margin-bottom:24px;">
-                <span style="font-size:12px;font-weight:700;color:#7AA33E;text-transform:uppercase;letter-spacing:2px;">✓ ${paymentStatus}</span>
-              </div>
-
-              <h2 style="margin:0 0 8px 0;font-family:Georgia,serif;font-size:26px;color:#2E5E2E;">Thank you, ${customerName}!</h2>
-              <p style="margin:0 0 28px 0;font-size:15px;color:#7a6b4e;line-height:1.6;">
-                Your order has been confirmed and is being processed. You'll receive updates as it ships.
-              </p>
-
-              <!-- Order meta -->
-              <table width="100%" cellpadding="0" cellspacing="0" style="background:#FFF8EF;border-radius:10px;padding:20px;margin-bottom:28px;">
-                <tr>
-                  <td style="padding:4px 0;">
-                    <span style="font-size:12px;color:#7a6b4e;">Order ID</span><br/>
-                    <strong style="font-size:14px;color:#2E5E2E;">#${orderId.toUpperCase().slice(-8)}</strong>
-                  </td>
-                  <td style="padding:4px 0;">
-                    <span style="font-size:12px;color:#7a6b4e;">Order Date</span><br/>
-                    <strong style="font-size:14px;color:#2E5E2E;">${formatDate(orderDate)}</strong>
-                  </td>
-                  <td style="padding:4px 0;">
-                    <span style="font-size:12px;color:#7a6b4e;">Payment ID</span><br/>
-                    <strong style="font-size:14px;color:#2E5E2E;">${razorpayPaymentId.slice(0, 14)}…</strong>
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Items -->
-              <h3 style="margin:0 0 12px 0;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7AA33E;">Your Spices</h3>
-              <table width="100%" cellpadding="0" cellspacing="0">
-                <thead>
-                  <tr>
-                    <th style="text-align:left;font-size:11px;color:#7a6b4e;font-weight:normal;padding-bottom:8px;border-bottom:2px solid #e8dcc8;">Product</th>
-                    <th style="text-align:center;font-size:11px;color:#7a6b4e;font-weight:normal;padding-bottom:8px;border-bottom:2px solid #e8dcc8;">Qty</th>
-                    <th style="text-align:right;font-size:11px;color:#7a6b4e;font-weight:normal;padding-bottom:8px;border-bottom:2px solid #e8dcc8;">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${itemRows}
-                </tbody>
-              </table>
-
-              <!-- Totals -->
-              <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;">
-                <tr>
-                  <td style="padding:6px 0;font-size:14px;color:#7a6b4e;">Subtotal</td>
-                  <td style="padding:6px 0;text-align:right;font-size:14px;color:#2E5E2E;">${formatCurrency(subtotal * 100)}</td>
-                </tr>
-                <tr>
-                  <td style="padding:6px 0;font-size:14px;color:#7a6b4e;">Shipping</td>
-                  <td style="padding:6px 0;text-align:right;font-size:14px;color:#2E5E2E;">${shippingCharge === 0 ? 'FREE' : formatCurrency(shippingCharge * 100)}</td>
-                </tr>
-                <tr>
-                  <td colspan="2" style="border-top:2px solid #e8dcc8;padding-top:12px;"></td>
-                </tr>
-                <tr>
-                  <td style="padding:4px 0;font-family:Georgia,serif;font-size:18px;font-weight:700;color:#2E5E2E;">Total Paid</td>
-                  <td style="padding:4px 0;text-align:right;font-family:Georgia,serif;font-size:20px;font-weight:700;color:#2E5E2E;">${formatCurrency(totalAmount * 100)}</td>
-                </tr>
-              </table>
-
-              ${
-                shippingAddress
-                  ? `
-              <!-- Delivery address -->
-              <div style="margin-top:28px;padding:16px 20px;background:#FFF8EF;border-radius:10px;border-left:3px solid #7AA33E;">
-                <p style="margin:0 0 4px 0;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7AA33E;">Delivery Address</p>
-                <p style="margin:0;font-size:14px;color:#2E5E2E;line-height:1.5;">${shippingAddress}</p>
-              </div>`
-                  : ''
-              }
-
-              <!-- CTA -->
-              <div style="margin-top:32px;text-align:center;">
-                <a href="${SITE_URL}/account" style="display:inline-block;background:#2E5E2E;color:#F2E6C9;text-decoration:none;padding:14px 32px;border-radius:50px;font-size:14px;font-weight:700;letter-spacing:1px;">View My Account</a>
-              </div>
-
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="padding:24px 40px;border-top:1px solid #e8dcc8;text-align:center;">
-              <p style="margin:0 0 6px 0;font-size:13px;color:#7a6b4e;">
-                Questions? Email us at
-                <a href="mailto:${SUPPORT_EMAIL}" style="color:#7AA33E;text-decoration:none;">${SUPPORT_EMAIL}</a>
-              </p>
-              <p style="margin:0;font-size:12px;color:#b8a990;">
-                © ${new Date().getFullYear()} Delhi Wally — <a href="${SITE_URL}" style="color:#b8a990;">${SITE_URL}</a>
-              </p>
-              <p style="margin:6px 0 0 0;font-size:11px;color:#b8a990;">FSSAI Lic. No. 23326003003695</p>
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function buildOrderConfirmationText(data: OrderConfirmationData): string {
-  const {
-    customerName,
-    orderId,
-    razorpayPaymentId,
-    orderDate,
-    items,
-    subtotal,
-    shippingCharge,
-    totalAmount,
-    paymentStatus,
-    shippingAddress,
-  } = data;
+function escapeContact(data: ContactNotificationData): ContactNotificationData {
+  return {
+    ...data,
+    customerName: escapeHtml(data.customerName),
+    customerEmail: escapeHtml(data.customerEmail),
+    phone: data.phone ? escapeHtml(data.phone) : undefined,
+    message: escapeHtml(data.message),
+  };
+}
 
-  const itemLines = items
-    .map(
-      (item) =>
-        `  • ${item.name} (${item.size}) × ${item.quantity}  —  ${formatCurrency(item.unitPrice * item.quantity * 100)}`
-    )
-    .join('\n');
-
-  return `
-DELHI WALLY — Order Confirmation
-================================
-
-Hello ${customerName},
-
-Your order has been confirmed! Payment status: ${paymentStatus}
-
-ORDER DETAILS
--------------
-Order ID    : #${orderId.toUpperCase().slice(-8)}
-Order Date  : ${formatDate(orderDate)}
-Payment ID  : ${razorpayPaymentId}
-
-ITEMS ORDERED
--------------
-${itemLines}
-
-SUMMARY
--------
-Subtotal    : ${formatCurrency(subtotal * 100)}
-Shipping    : ${shippingCharge === 0 ? 'FREE' : formatCurrency(shippingCharge * 100)}
-Total Paid  : ${formatCurrency(totalAmount * 100)}
-
-${shippingAddress ? `DELIVERY ADDRESS\n----------------\n${shippingAddress}\n` : ''}
-
-QUESTIONS?
-----------
-Email  : ${SUPPORT_EMAIL}
-Website: ${SITE_URL}
-
-© ${new Date().getFullYear()} Delhi Wally — FSSAI Lic. No. 23326003003695
-`.trim();
+function escapeCartOrder(data: CartOrderData): CartOrderData {
+  return {
+    ...data,
+    orderId: escapeHtml(data.orderId),
+    customerName: escapeHtml(data.customerName),
+    customerEmail: data.customerEmail ? escapeHtml(data.customerEmail) : undefined,
+    phone: escapeHtml(data.phone),
+    shippingAddress: escapeHtml(data.shippingAddress),
+    items: data.items.map((i) => ({ ...i, name: escapeHtml(i.name), size: escapeHtml(i.size) })),
+  };
 }
 
 // ── Contact Notification Email ─────────────────────────────────────────────
@@ -397,37 +186,6 @@ Reply to: ${customerEmail}
 // ── Public API ─────────────────────────────────────────────────────────────
 
 /**
- * Send an order confirmation email to the customer.
- * Call this ONLY after server-side payment verification has succeeded.
- */
-export async function sendOrderConfirmation(
-  data: OrderConfirmationData
-): Promise<EmailResult> {
-  try {
-    const resend = getResend();
-    const { data: result, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [data.customerEmail],
-      replyTo: SUPPORT_EMAIL,
-      subject: `Order Confirmed — Delhi Wally #${data.orderId.toUpperCase().slice(-8)}`,
-      html: buildOrderConfirmationHtml(data),
-      text: buildOrderConfirmationText(data),
-    });
-
-    if (error) {
-      console.error('[email] sendOrderConfirmation failed:', error);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, emailId: result?.id };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Unknown email error';
-    console.error('[email] sendOrderConfirmation exception:', msg);
-    return { success: false, error: msg };
-  }
-}
-
-/**
  * Send a contact-form notification to the business owner.
  * Never let email failure bubble up as a form-submission failure.
  */
@@ -441,7 +199,7 @@ export async function sendContactNotification(
       to: [SUPPORT_EMAIL],
       replyTo: data.customerEmail,
       subject: `New Enquiry from ${data.customerName} — Delhi Wally`,
-      html: buildContactNotificationHtml(data),
+      html: buildContactNotificationHtml(escapeContact(data)),
       text: buildContactNotificationText(data),
     });
 
@@ -463,7 +221,8 @@ export async function sendContactNotification(
 export interface CartOrderData {
   orderId: string;
   customerName: string;
-  customerEmail: string;
+  /** Optional — customers may order with just a phone number. */
+  customerEmail?: string;
   phone: string;
   shippingAddress: string;
   items: Array<{ name: string; size: string; quantity: number; unitPrice: number }>;
@@ -654,7 +413,9 @@ function buildCartOrderOwnerHtml(data: CartOrderData): string {
           </td></tr>
           <tr><td style="padding:8px 0;border-bottom:1px solid #f0e8d8;">
             <strong style="font-size:12px;color:#7a6b4e;text-transform:uppercase;letter-spacing:1px;">Email</strong><br/>
-            <a href="mailto:${customerEmail}" style="font-size:15px;color:#7AA33E;">${customerEmail}</a>
+            ${customerEmail
+              ? `<a href="mailto:${customerEmail}" style="font-size:15px;color:#7AA33E;">${customerEmail}</a>`
+              : '<span style="font-size:15px;color:#7a6b4e;">Not provided</span>'}
           </td></tr>
           <tr><td style="padding:8px 0;border-bottom:1px solid #f0e8d8;">
             <strong style="font-size:12px;color:#7a6b4e;text-transform:uppercase;letter-spacing:1px;">Phone</strong><br/>
@@ -685,9 +446,9 @@ function buildCartOrderOwnerHtml(data: CartOrderData): string {
           <tr><td style="font-size:16px;font-weight:bold;color:#2E5E2E;">Total</td><td style="text-align:right;font-size:18px;font-weight:bold;color:#2E5E2E;">₹${totalAmount}</td></tr>
         </table>
 
-        <div style="margin-top:24px;">
+        ${customerEmail ? `<div style="margin-top:24px;">
           <a href="mailto:${customerEmail}" style="background:#2E5E2E;color:#F2E6C9;text-decoration:none;padding:10px 24px;border-radius:50px;font-size:13px;font-weight:700;">Reply to ${customerName}</a>
-        </div>
+        </div>` : ''}
       </td>
     </tr>
     <tr>
@@ -747,14 +508,15 @@ Website: ${SITE_URL}
 export async function sendCartOrder(data: CartOrderData): Promise<EmailResult> {
   try {
     const resend = getResend();
+    const safe = escapeCartOrder(data);
 
     // 1. Notify business owner
     const { error: ownerError } = await resend.emails.send({
       from: FROM_EMAIL,
       to: [SUPPORT_EMAIL],
-      replyTo: data.customerEmail,
+      ...(data.customerEmail ? { replyTo: data.customerEmail } : {}),
       subject: `New Order ${data.orderId} from ${data.customerName} — Delhi Wally`,
-      html: buildCartOrderOwnerHtml(data),
+      html: buildCartOrderOwnerHtml(safe),
       text: buildCartOrderText(data),
     });
 
@@ -763,13 +525,14 @@ export async function sendCartOrder(data: CartOrderData): Promise<EmailResult> {
       return { success: false, error: ownerError.message };
     }
 
-    // 2. Send confirmation to customer
+    // 2. Send confirmation to customer — only when they gave an email
+    if (!data.customerEmail) return { success: true };
     const { data: result, error: customerError } = await resend.emails.send({
       from: FROM_EMAIL,
       to: [data.customerEmail],
       replyTo: SUPPORT_EMAIL,
       subject: `Order Received — Delhi Wally (${data.orderId})`,
-      html: buildCartOrderHtml(data),
+      html: buildCartOrderHtml(safe),
       text: buildCartOrderText(data),
     });
 

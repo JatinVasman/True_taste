@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import PrivacyPolicyClient from './PrivacyPolicyClient';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
     title: 'Privacy Policy | Delhi Wally',
     description:
       'Learn how Delhi Wally collects, uses, and protects your personal and transaction information when browsing our pure spice collection.',
-    url: 'https://truetaste.in/privacy-policy',
+    url: `${SITE_URL}/privacy-policy`,
     type: 'website',
     siteName: 'Delhi Wally',
   },
   alternates: {
-    canonical: 'https://truetaste.in/privacy-policy',
+    canonical: `${SITE_URL}/privacy-policy`,
   },
 };
 
@@ -27,13 +28,13 @@ export default function PrivacyPolicyPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://truetaste.in',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Privacy Policy',
-        item: 'https://truetaste.in/privacy-policy',
+        item: `${SITE_URL}/privacy-policy`,
       },
     ],
   };

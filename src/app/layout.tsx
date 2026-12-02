@@ -3,10 +3,10 @@ import { Playfair_Display, Lato } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { ToastContainer } from '@/components/Toast';
 import { CartProvider } from '@/components/CartManager';
 import CartDrawer from '@/components/CartDrawer';
 import WhatsAppFloatingButton from '@/components/WhatsAppFloatingButton';
+import { SITE_URL } from '@/lib/site';
 
 const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
@@ -25,7 +25,7 @@ const lato = Lato({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://truetaste.in'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Delhi Wally — Pure Spices, True Flavors',
     template: '%s | Delhi Wally',
@@ -51,14 +51,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://truetaste.in',
+    url: SITE_URL,
     siteName: 'Delhi Wally',
     title: 'Delhi Wally — Pure Spices, True Flavors',
     description:
       'Premium quality spices, carefully selected and hygienically processed to deliver pure spices and authentic flavors in every meal.',
     images: [
       {
-        url: '/images/hero-spice.jpg',
+        url: '/images/scenes/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'Delhi Wally Premium Indian Spices',
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Delhi Wally — Pure Spices, True Flavors',
     description: 'Premium Indian spices, carefully selected for authentic flavors.',
-    images: ['/images/hero-spice.jpg'],
+    images: ['/images/scenes/og-image.jpg'],
   },
 };
 
@@ -96,7 +96,6 @@ export default function RootLayout({
           <Footer />
           <CartDrawer />
           <WhatsAppFloatingButton />
-          <ToastContainer />
         </CartProvider>
       </body>
     </html>

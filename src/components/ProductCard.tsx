@@ -36,7 +36,7 @@ export default function ProductCard({
     const defaultSize = getDefaultSize(product);
     const unitPrice = product.pricing?.[defaultSize];
     if (!unitPrice) {
-      redirectToWhatsApp(`Hello True Taste! 👋 I would like to enquire about ordering *${product.name}*.`);
+      redirectToWhatsApp(`Hello Delhi Wally! 👋 I would like to enquire about ordering *${product.name}*.`);
       return;
     }
     const message = buildProductWhatsAppMessage({

@@ -8,7 +8,7 @@
  * Request body:
  * {
  *   customerName: string;
- *   customerEmail: string;
+ *   customerEmail?: string;   // optional; validated when present
  *   phone: string;
  *   addressLine1: string;
  *   addressLine2?: string;
@@ -84,14 +84,25 @@ export async function POST(req: NextRequest) {
   if (!customerName?.trim()) {
     return NextResponse.json({ error: 'Full name is required.' }, { status: 400 });
   }
-  if (!customerEmail?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
-    return NextResponse.json({ error: 'A valid email address is required.' }, { status: 400 });
+  const email = customerEmail?.trim() || undefined;
+  if (email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
   }
   if (!phone?.trim()) {
     return NextResponse.json({ error: 'Phone number is required.' }, { status: 400 });
   }
   if (!addressLine1?.trim() || !city?.trim() || !state?.trim() || !pincode?.trim()) {
     return NextResponse.json({ error: 'Shipping address is incomplete.' }, { status: 400 });
+  }
+  const tooLong =
+    customerName.length > 200 ||
+    phone.length > 30 ||
+    addressLine1.length > 300 ||
+    (addressLine2?.length ?? 0) > 300 ||
+    city.length > 100 ||
+    state.length > 100;
+  if (tooLong) {
+    return NextResponse.json({ error: 'Input exceeds maximum length.' }, { status: 400 });
   }
   if (!/^\d{6}$/.test(pincode.trim())) {
     return NextResponse.json({ error: 'Pincode must be exactly 6 digits.' }, { status: 400 });
@@ -166,13 +177,13 @@ export async function POST(req: NextRequest) {
     .join(', ');
 
   // 6. Generate a simple order reference
-  const orderId = `TT-${Date.now().toString(36).toUpperCase()}`;
+  const orderId = `DW-${Date.now().toString(36).toUpperCase()}`;
 
   // 7. Send emails
   const emailResult = await sendCartOrder({
     orderId,
     customerName: customerName.trim(),
-    customerEmail: customerEmail.trim(),
+    customerEmail: email,
     phone: phone.trim(),
     shippingAddress,
     items: validatedItems,

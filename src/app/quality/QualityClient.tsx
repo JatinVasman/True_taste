@@ -238,8 +238,8 @@ export default function QualityClient() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="rounded-3xl overflow-hidden aspect-[4/5] shadow-sm">
                   <Image
-                    src="/images/red-chilli.jpg"
-                    alt="Red Chilli Powder in a wooden bowl"
+                    src="/images/scenes/red-chilli.jpg"
+                    alt="Delhi Wally Red Chilli Powder jar"
                     width={350}
                     height={438}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
@@ -247,8 +247,8 @@ export default function QualityClient() {
                 </div>
                 <div className="rounded-3xl overflow-hidden aspect-[4/5] shadow-sm">
                   <Image
-                    src="/images/turmeric.jpg"
-                    alt="Turmeric Powder in a wooden bowl"
+                    src="/images/scenes/turmeric.jpg"
+                    alt="Delhi Wally Turmeric Powder jar"
                     width={350}
                     height={438}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
@@ -256,8 +256,8 @@ export default function QualityClient() {
                 </div>
                 <div className="rounded-3xl overflow-hidden aspect-[4/5] shadow-sm">
                   <Image
-                    src="/images/dhaniya.jpg"
-                    alt="Dhaniya Powder with fresh coriander"
+                    src="/images/scenes/dhaniya.jpg"
+                    alt="Delhi Wally Dhaniya Powder jar"
                     width={350}
                     height={438}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
@@ -265,8 +265,8 @@ export default function QualityClient() {
                 </div>
                 <div className="rounded-3xl overflow-hidden aspect-[4/5] shadow-sm">
                   <Image
-                    src="/images/garam-masala.jpg"
-                    alt="Garam Masala Powder with whole spices"
+                    src="/images/scenes/garam-masala.jpg"
+                    alt="Delhi Wally Garam Masala Powder jar"
                     width={350}
                     height={438}
                     className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"

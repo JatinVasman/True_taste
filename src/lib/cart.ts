@@ -1,26 +1,12 @@
 /**
  * Cart store — Delhi Wally
  *
- * User isolation strategy
- * ───────────────────────
- * Each user gets their own localStorage slot:
- *   Guest              → 'tt-cart:guest'
- *   Authenticated user → 'tt-cart:<supabase-user-id>'
- *
- * How it works
- * ────────────
- * This module exports:
- *   - buildCartStore(key)        factory that creates a Zustand persist store
- *   - readCartFromStorage(key)   reads items from a slot without creating a store
- *   - useCartStore(selector)     hook that delegates to the CartContext
- *
- * The "active store" is held in CartContext (see CartProvider in CartManager.tsx).
- * CartManager listens for auth state changes and swaps the active store via context.
- * All consumers (useCartStore) are subscribed through context, so they re-render
- * automatically when the active store is replaced on login/logout.
+ * Guest cart persisted in localStorage under GUEST_CART_KEY. The active store
+ * is provided through CartStoreContext (see CartProvider in CartManager.tsx)
+ * and read with useCartStore(selector).
  *
  * Security note: prices are stored from the official product catalog (products.ts).
- * The cart price is for DISPLAY only. The server must re-validate at checkout.
+ * The cart price is for DISPLAY only. The server re-validates at checkout.
  */
 
 'use client';
@@ -54,7 +40,6 @@ export interface CartState {
   increment: (key: string) => void;
   decrement: (key: string) => void;
   clearCart: () => void;
-  mergeWith: (items: CartItem[]) => void;
   totalCount: () => number;
   subtotal: () => number;
 }
@@ -64,10 +49,6 @@ export interface CartState {
 const MAX_QUANTITY = 99;
 
 export const GUEST_CART_KEY = 'tt-cart:guest';
-
-export function userCartKey(userId: string): string {
-  return `tt-cart:${userId}`;
-}
 
 // ── Store factory ──────────────────────────────────────────────────────────
 
@@ -129,24 +110,6 @@ export function buildCartStore(storageKey: string): StoreApi<CartState> {
 
         clearCart: () => set({ items: [] }),
 
-        mergeWith: (incoming) => {
-          set((state) => {
-            const merged = [...state.items];
-            for (const incomingItem of incoming) {
-              const idx = merged.findIndex((i) => i.key === incomingItem.key);
-              if (idx >= 0) {
-                merged[idx] = {
-                  ...merged[idx],
-                  quantity: Math.min(merged[idx].quantity + incomingItem.quantity, MAX_QUANTITY),
-                };
-              } else {
-                merged.push(incomingItem);
-              }
-            }
-            return { items: merged };
-          });
-        },
-
         totalCount: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
         subtotal: () => get().items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0),
       }),
@@ -162,24 +125,6 @@ export function buildCartStore(storageKey: string): StoreApi<CartState> {
       }
     )
   );
-}
-
-// ── Storage helpers ────────────────────────────────────────────────────────
-
-/**
- * Read raw items from a localStorage cart slot without creating a Zustand store.
- * Used by CartManager to snapshot the guest cart before a login swap.
- */
-export function readCartFromStorage(storageKey: string): CartItem[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as { state?: { items?: CartItem[] } };
-    return Array.isArray(parsed?.state?.items) ? parsed.state.items : [];
-  } catch {
-    return [];
-  }
 }
 
 // ── React context ──────────────────────────────────────────────────────────

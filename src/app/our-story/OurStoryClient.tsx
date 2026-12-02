@@ -122,8 +122,8 @@ export default function OurStoryClient() {
 
                 <div className="rounded-3xl overflow-hidden shadow-2xl" style={{ aspectRatio: '4/5' }}>
                   <Image
-                    src="/images/hero-spice.jpg"
-                    alt="Three wooden bowls of vibrant Indian spices — the Delhi Wally collection"
+                    src="/images/scenes/our-story-hero.jpg"
+                    alt="Delhi Wally Jeera, Garam Masala and Dhaniya spice jars"
                     width={700}
                     height={875}
                     className="w-full h-full object-cover"
@@ -286,8 +286,8 @@ export default function OurStoryClient() {
             <AnimatedSection direction="right" delay={0.15}>
               <div className="rounded-3xl overflow-hidden" style={{ aspectRatio: '4/3' }}>
                 <Image
-                  src="/images/story-editorial.jpg"
-                  alt="A wooden spice box filled with Delhi Wally spices — coriander, cumin, turmeric, chilli, garam masala"
+                  src="/images/scenes/our-story-editorial.jpg"
+                  alt="Delhi Wally Jeera and Garam Masala spice jars with whole spices"
                   width={700}
                   height={525}
                   className="w-full h-full object-cover"

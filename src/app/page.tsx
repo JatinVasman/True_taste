@@ -135,8 +135,8 @@ export default function HomePage() {
                 style={{ borderRadius: '2rem', aspectRatio: '4/3' }}
               >
                 <Image
-                  src="/images/hero-spice-showcase.jpg"
-                  alt="Artisanal wooden spice box with vibrant Indian spices and True Taste original spice jars"
+                  src="/images/scenes/home-hero.jpg"
+                  alt="Delhi Wally Dhaniya, Jeera, Red Chilli, Turmeric and Garam Masala spice jars"
                   fill
                   priority
                   className="object-cover"
@@ -213,8 +213,8 @@ export default function HomePage() {
                 style={{ borderRadius: '2rem', aspectRatio: '4/5' }}
               >
                 <Image
-                  src="/images/story-spice-showcase.jpg"
-                  alt="Heritage brass and carved wood spice box with freshly ground spices and True Taste original spice jars on natural linen"
+                  src="/images/scenes/home-story.jpg"
+                  alt="Delhi Wally Turmeric, Red Chilli and Garam Masala spice jars"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"

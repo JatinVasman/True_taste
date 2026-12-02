@@ -16,7 +16,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ShoppingBag, ArrowRight, AlertCircle, Leaf } from 'lucide-react';
+import { ShoppingBag, ArrowRight, AlertCircle } from 'lucide-react';
 import { useCartStore } from '@/lib/cart';
 import { getPackSizeLabelById } from '@/lib/products';
 import AnimatedSection from '@/components/AnimatedSection';
@@ -121,7 +121,7 @@ export default function CheckoutClient() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         customerName: form.fullName,
-        customerEmail: form.email || 'customer@truetaste.in',
+        customerEmail: form.email || undefined,
         phone: form.phone,
         addressLine1: form.addressLine1,
         addressLine2: form.addressLine2 || undefined,

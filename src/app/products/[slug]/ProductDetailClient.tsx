@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, ArrowLeft, Phone, Mail, Leaf, Check, ShoppingCart, Plus, Minus } from 'lucide-react';
 import AnimatedSection from '@/components/AnimatedSection';
 import ProductCard from '@/components/ProductCard';
@@ -29,7 +28,6 @@ interface Props {
 }
 
 export default function ProductDetailClient({ product }: Props) {
-  const router = useRouter();
   const sizes = getAvailableSizes(product);
   const galleryItems = getProductGalleryItems(product);
   const [selectedSize, setSelectedSize] = useState<ProductSize>(() => getDefaultSize(product));
@@ -70,7 +68,7 @@ export default function ProductDetailClient({ product }: Props) {
 
   function handleOrderOnWhatsApp() {
     if (!unitPrice) {
-      const message = `Hello True Taste! 👋 I would like to enquire about ordering *${product.name}*.\n\nProduct: ${product.name}\nLink: ${typeof window !== 'undefined' ? window.location.href : ''}`;
+      const message = `Hello Delhi Wally! 👋 I would like to enquire about ordering *${product.name}*.\n\nProduct: ${product.name}\nLink: ${typeof window !== 'undefined' ? window.location.href : ''}`;
       redirectToWhatsApp(message);
       return;
     }
@@ -82,10 +80,6 @@ export default function ProductDetailClient({ product }: Props) {
       slug: product.slug,
     });
     redirectToWhatsApp(message);
-  }
-
-  function handleBuyNow() {
-    handleOrderOnWhatsApp();
   }
 
   const otherProducts = products.filter((p) => p.id !== product.id).slice(0, 3);

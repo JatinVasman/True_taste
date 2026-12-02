@@ -31,6 +31,8 @@ export interface Product {
   packImage100g?: string;
   packImage200g?: string;
   wholeSpices?: string[];
+  /** Name this spice goes by in combo spice lists (e.g. 'Haldi'). */
+  comboName?: string;
   /**
    * Spices included in a combo — shown as tags on the card and detail page.
    * For combos the selected size is the weight of EACH spice, so the total
@@ -47,6 +49,7 @@ export const products: Product[] = [
   {
     id: '1',
     slug: 'red-chilli-powder',
+    comboName: 'Red Chili',
     name: 'Red Chilli Powder',
     category: 'ground',
     tagline: 'Pure Goodness in Every Pinch',
@@ -56,7 +59,7 @@ export const products: Product[] = [
     spiceColor: '#C0392B',
     accentColor: '#E74C3C',
     bgGradient: 'from-red-50 to-amber-50',
-    heroImage: '/images/red-chilli.jpg',
+    heroImage: '/images/scenes/red-chilli.jpg',
     packImage50g: '/images/Red Chilli -50.png',
     packImage100g: '/images/Red-Chill-100g.png',
     packImage200g: '/images/Red-Chilli 200g.png',
@@ -67,6 +70,7 @@ export const products: Product[] = [
   {
     id: '2',
     slug: 'turmeric-powder',
+    comboName: 'Haldi',
     name: 'Turmeric Powder',
     category: 'ground',
     tagline: 'Pure Goodness in Every Pinch',
@@ -76,7 +80,7 @@ export const products: Product[] = [
     spiceColor: '#F39C12',
     accentColor: '#F1C40F',
     bgGradient: 'from-yellow-50 to-amber-50',
-    heroImage: '/images/turmeric.jpg',
+    heroImage: '/images/scenes/turmeric.jpg',
     packImage50g: '/images/Turmaric-50g.png',
     packImage100g: '/images/Turmaric-100g.png',
     packImage200g: '/images/Turmaric-200g.png',
@@ -87,6 +91,7 @@ export const products: Product[] = [
   {
     id: '3',
     slug: 'dhaniya-powder',
+    comboName: 'Dhaniya',
     name: 'Dhaniya Powder',
     category: 'ground',
     tagline: 'Pure Goodness in Every Pinch',
@@ -96,7 +101,7 @@ export const products: Product[] = [
     spiceColor: '#7D6608',
     accentColor: '#9A7D0A',
     bgGradient: 'from-green-50 to-lime-50',
-    heroImage: '/images/dhaniya.jpg',
+    heroImage: '/images/scenes/dhaniya.jpg',
     packImage50g: '/images/Dhaniya Powder 50g.png',
     packImage100g: '/images/Dhaniya Powder 100g.png',
     packImage200g: '/images/Dhaniya Powder 200g.png',
@@ -107,6 +112,7 @@ export const products: Product[] = [
   {
     id: '4',
     slug: 'jeera-whole',
+    comboName: 'Jeera',
     name: 'Jeera Whole',
     category: 'whole',
     tagline: 'Pure Goodness in Every Pinch',
@@ -116,7 +122,7 @@ export const products: Product[] = [
     spiceColor: '#6E2F1A',
     accentColor: '#873B20',
     bgGradient: 'from-stone-50 to-amber-50',
-    heroImage: '/images/jeera.jpg',
+    heroImage: '/images/scenes/jeera.jpg',
     packImage50g: '/images/Jeera-50g.png',
     packImage100g: '/images/Jeera-100g.png',
     packImage200g: '/images/Jeera-200g.png',
@@ -127,6 +133,7 @@ export const products: Product[] = [
   {
     id: '5',
     slug: 'garam-masala-powder',
+    comboName: 'Garam Masala',
     name: 'Garam Masala Powder',
     category: 'blend',
     tagline: 'Pure Goodness in Every Pinch',
@@ -136,7 +143,7 @@ export const products: Product[] = [
     spiceColor: '#784212',
     accentColor: '#935116',
     bgGradient: 'from-amber-50 to-orange-50',
-    heroImage: '/images/garam-masala.jpg',
+    heroImage: '/images/scenes/garam-masala.jpg',
     packImage50g: '/images/Garam Masala-50.png',
     packImage100g: '/images/Garam Masala-100g.png',
     packImage200g: '/images/Garam Masala-200g.png',
@@ -145,8 +152,8 @@ export const products: Product[] = [
     packagingTagline: 'Pure Spices, True Love',
   },
   // ── Daily Use Masala Combos ────────────────────────────────────────────
-  // heroImage uses the generic spice-box photo as a placeholder until
-  // dedicated combo photography is supplied.
+  // heroImage scenes are composed from the real pack photos by
+  // scripts/compose_scenes.py (see docs/image-prompts.md).
   {
     id: '6',
     slug: 'daily-use-masala-combo',
@@ -159,7 +166,7 @@ export const products: Product[] = [
     spiceColor: '#8E3B1F',
     accentColor: '#A04000',
     bgGradient: 'from-amber-50 to-orange-50',
-    heroImage: '/images/hero-spice.jpg',
+    heroImage: '/images/scenes/combo-daily-use.jpg',
     includedSpices: ['Jeera', 'Haldi', 'Red Chili', 'Dhaniya', 'Garam Masala'],
     storageNote: 'Store in a cool, dry place away from direct sunlight. Keep the container tightly closed after every use.',
     packagingTagline: 'Pure Spices, True Love',
@@ -177,7 +184,7 @@ export const products: Product[] = [
     spiceColor: '#B9770E',
     accentColor: '#D68910',
     bgGradient: 'from-yellow-50 to-amber-50',
-    heroImage: '/images/hero-spice.jpg',
+    heroImage: '/images/scenes/combo-jeera-haldi.jpg',
     includedSpices: ['Jeera', 'Haldi'],
     storageNote: 'Store in a cool, dry place away from direct sunlight. Keep the container tightly closed after every use.',
     packagingTagline: 'Pure Spices, True Love',
@@ -195,7 +202,7 @@ export const products: Product[] = [
     spiceColor: '#A93226',
     accentColor: '#C0392B',
     bgGradient: 'from-red-50 to-amber-50',
-    heroImage: '/images/hero-spice.jpg',
+    heroImage: '/images/scenes/combo-jeera-haldi-red-chili.jpg',
     includedSpices: ['Jeera', 'Haldi', 'Red Chili'],
     storageNote: 'Store in a cool, dry place away from direct sunlight. Keep the container tightly closed after every use.',
     packagingTagline: 'Pure Spices, True Love',
@@ -213,7 +220,7 @@ export const products: Product[] = [
     spiceColor: '#7E5109',
     accentColor: '#9A7D0A',
     bgGradient: 'from-green-50 to-amber-50',
-    heroImage: '/images/hero-spice.jpg',
+    heroImage: '/images/scenes/combo-jeera-haldi-red-chili-dhaniya.jpg',
     includedSpices: ['Jeera', 'Haldi', 'Red Chili', 'Dhaniya'],
     storageNote: 'Store in a cool, dry place away from direct sunlight. Keep the container tightly closed after every use.',
     packagingTagline: 'Pure Spices, True Love',
@@ -292,6 +299,19 @@ export function getProductGalleryItems(product: Product): ProductGalleryItem[] {
       isHero: true,
     },
   ];
+
+  // Combos: show the real pack of every included spice
+  for (const spice of product.includedSpices ?? []) {
+    const single = products.find((p) => p.comboName === spice);
+    if (!single?.packImage100g) continue;
+    items.push({
+      id: `${product.slug}-${single.slug}`,
+      src: single.packImage100g,
+      alt: `${single.name} — included in ${product.name}`,
+      label: single.name,
+      badge: 'Inside',
+    });
+  }
 
   for (const size of getAvailableSizes(product)) {
     const src = getPackImage(product, size);

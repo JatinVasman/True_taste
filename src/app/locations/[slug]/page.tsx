@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cities, getCityBySlug } from '@/lib/cities';
 import { products } from '@/lib/products';
+import { SITE_URL } from '@/lib/site';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const city = getCityBySlug(slug);
   if (!city) return {};
 
-  const pageUrl = `https://truetaste.in/locations/${city.slug}`;
+  const pageUrl = `${SITE_URL}/locations/${city.slug}`;
 
   return {
     title: city.seoTitle,
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'website',
       images: [
         {
-          url: '/images/hero-spice.jpg',
+          url: '/images/scenes/og-image.jpg',
           width: 1200,
           height: 630,
           alt: `Delhi Wally Premium Indian Spices in ${city.name}`,
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title: city.seoTitle,
       description: city.metaDescription,
-      images: ['/images/hero-spice.jpg'],
+      images: ['/images/scenes/og-image.jpg'],
     },
     robots: {
       index: true,
@@ -84,19 +85,19 @@ export default async function LocationCityPage({ params }: Props) {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://truetaste.in',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Locations',
-        item: 'https://truetaste.in/locations',
+        item: `${SITE_URL}/locations`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: city.name,
-        item: `https://truetaste.in/locations/${city.slug}`,
+        item: `${SITE_URL}/locations/${city.slug}`,
       },
     ],
   };
@@ -105,8 +106,8 @@ export default async function LocationCityPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Delhi Wally',
-    url: 'https://truetaste.in',
-    logo: 'https://truetaste.in/images/hero-spice.jpg',
+    url: SITE_URL,
+    logo: `${SITE_URL}/images/delhi-wally-logo.png`,
     description:
       'Delhi Wally brings you the finest quality Indian spices, carefully selected and hygienically processed to deliver pure spices and authentic flavors.',
     contactPoint: {
@@ -150,7 +151,7 @@ export default async function LocationCityPage({ params }: Props) {
         '@type': 'Product',
         name: product.name,
         description: product.description,
-        image: `https://truetaste.in${product.heroImage}`,
+        image: `${SITE_URL}${product.heroImage}`,
         brand: {
           '@type': 'Brand',
           name: 'Delhi Wally',

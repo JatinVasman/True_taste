@@ -1,5 +1,5 @@
 /**
- * WhatsApp Order Utility — True Taste
+ * WhatsApp Order Utility — Delhi Wally
  *
  * Generates formatted WhatsApp messages and redirection URLs for:
  * 1. Single product ordering (direct from product detail or product card)
@@ -8,14 +8,14 @@
  */
 
 import type { CartItem } from './cart';
+import { SITE_URL } from './site';
 import { getPackSizeLabelById } from './products';
 
-// Default WhatsApp business number for True Taste (India: +91 8810303231)
+// Default WhatsApp business number for Delhi Wally (India: +91 8810303231)
 export const DEFAULT_WHATSAPP_PHONE =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918810303231';
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://truetaste.in';
+
 
 /**
  * Normalizes phone numbers to standard international format without '+' or spaces.
@@ -53,9 +53,9 @@ export function buildProductWhatsAppMessage({
   const productUrl = slug ? `${SITE_URL}/products/${slug}` : undefined;
 
   const lines = [
-    '🌿 *TRUE TASTE — NEW ORDER* 🌿',
+    '🌿 *DELHI WALLY — NEW ORDER* 🌿',
     '',
-    'Hello True Taste! I would like to place an order:',
+    'Hello Delhi Wally! I would like to place an order:',
     '',
     `📦 *Product:* ${name}`,
     `⚖️ *Pack Size:* ${size}`,
@@ -113,9 +113,9 @@ export function buildCartWhatsAppMessage({
   orderId,
 }: CartOrderParams): string {
   const lines: string[] = [
-    '🌿 *TRUE TASTE — NEW ORDER* 🌿',
+    '🌿 *DELHI WALLY — NEW ORDER* 🌿',
     '',
-    'Hello True Taste! I would like to place an order:',
+    'Hello Delhi Wally! I would like to place an order:',
     '',
   ];
 

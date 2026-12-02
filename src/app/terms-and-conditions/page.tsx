@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import TermsClient from './TermsClient';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
     title: 'Terms & Conditions | Delhi Wally',
     description:
       'Official terms and conditions for using the Delhi Wally website and ordering our premium Indian spices.',
-    url: 'https://truetaste.in/terms-and-conditions',
+    url: `${SITE_URL}/terms-and-conditions`,
     type: 'website',
     siteName: 'Delhi Wally',
   },
   alternates: {
-    canonical: 'https://truetaste.in/terms-and-conditions',
+    canonical: `${SITE_URL}/terms-and-conditions`,
   },
 };
 
@@ -27,13 +28,13 @@ export default function TermsPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://truetaste.in',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Terms & Conditions',
-        item: 'https://truetaste.in/terms-and-conditions',
+        item: `${SITE_URL}/terms-and-conditions`,
       },
     ],
   };
