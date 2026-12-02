@@ -5,11 +5,8 @@
  *
  * Behaviour:
  * - Validates input server-side.
- * - Sends a notification email to delhiwally@gmial.com via Resend.
- * - Email failure does NOT cause the submission to fail if DB storage succeeds.
- * - Returns a clear error if both DB and email fail.
- *
- * (Supabase contact_inquiries table storage is optional — added if table exists.)
+ * - Sends a notification email to the support inbox via Resend.
+ * - Email failure is logged but not surfaced to the visitor.
  */
 
 import { NextRequest, NextResponse } from 'next/server';

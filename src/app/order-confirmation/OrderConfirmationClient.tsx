@@ -20,7 +20,7 @@ export default function OrderConfirmationClient() {
   const orderId = params.get('orderId');
 
   const whatsappUrl = getWhatsAppUrl(
-    `Hello True Taste! 👋 Checking on my order reference *${orderId || ''}*.`,
+    `Hello Delhi Wally! 👋 Checking on my order reference *${orderId || ''}*.`,
     DEFAULT_WHATSAPP_PHONE
   );
 

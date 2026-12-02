@@ -3,7 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { Product } from '@/lib/products';
+import {
+  CATEGORY_LABELS,
+  getAvailableSizes,
+  getDefaultSize,
+  getPackSizeLabel,
+  getPackWeight,
+  type Product,
+} from '@/lib/products';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { buildProductWhatsAppMessage, redirectToWhatsApp } from '@/lib/whatsapp';
 
@@ -26,15 +33,15 @@ export default function ProductCard({
   function handleQuickOrder(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    const defaultSize = '100g';
-    const unitPrice = product.pricing ? product.pricing[defaultSize] : 0;
-    if (!product.pricing) {
-      redirectToWhatsApp(`Hello True Taste! 👋 I would like to enquire about ordering *${product.name}*.`);
+    const defaultSize = getDefaultSize(product);
+    const unitPrice = product.pricing?.[defaultSize];
+    if (!unitPrice) {
+      redirectToWhatsApp(`Hello Delhi Wally! 👋 I would like to enquire about ordering *${product.name}*.`);
       return;
     }
     const message = buildProductWhatsAppMessage({
       name: product.name,
-      size: defaultSize,
+      size: getPackSizeLabel(product, defaultSize),
       quantity: 1,
       unitPrice,
       slug: product.slug,
@@ -87,11 +94,7 @@ export default function ProductCard({
               border: '1px solid rgba(46,94,46,0.12)',
             }}
           >
-            {product.category === 'ground'
-              ? 'Ground'
-              : product.category === 'whole'
-              ? 'Whole'
-              : 'Blend'}
+            {CATEGORY_LABELS[product.category]}
           </span>
         </div>
 
@@ -121,6 +124,27 @@ export default function ProductCard({
           {product.ingredient}
         </p>
 
+        {/* Included spices — combos only */}
+        {product.includedSpices && product.includedSpices.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5 mb-4" aria-label="Included spices">
+            {product.includedSpices.map((spice) => (
+              <li
+                key={spice}
+                className="font-lato font-bold tracking-wider rounded-full"
+                style={{
+                  fontSize: '0.58rem',
+                  padding: '0.25rem 0.6rem',
+                  background: `${product.spiceColor}10`,
+                  border: `1px solid ${product.spiceColor}26`,
+                  color: product.spiceColor,
+                }}
+              >
+                {spice}
+              </li>
+            ))}
+          </ul>
+        )}
+
         {isFeatured && (
           <p className="font-lato text-[#7a6b4e] text-sm leading-relaxed mb-5 line-clamp-2">
             {product.description}
@@ -139,7 +163,7 @@ export default function ProductCard({
         {/* Size pills + CTA row */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex gap-1.5">
-            {['50g', '100g', '200g'].map((s) => (
+            {getAvailableSizes(product).map((s) => (
               <span
                 key={s}
                 className="font-lato font-bold tracking-wider rounded-full"
@@ -150,7 +174,7 @@ export default function ProductCard({
                   color: '#7a6b4e',
                 }}
               >
-                {s}
+                {getPackWeight(product, s)}
               </span>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import RefundPolicyClient from './RefundPolicyClient';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Refund & Cancellation Policy',
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
     title: 'Refund & Cancellation Policy | Delhi Wally',
     description:
       'Clear, transparent policy regarding cancellations, returns, and refunds for Delhi Wally pure spices.',
-    url: 'https://truetaste.in/refund-policy',
+    url: `${SITE_URL}/refund-policy`,
     type: 'website',
     siteName: 'Delhi Wally',
   },
   alternates: {
-    canonical: 'https://truetaste.in/refund-policy',
+    canonical: `${SITE_URL}/refund-policy`,
   },
 };
 
@@ -27,13 +28,13 @@ export default function RefundPolicyPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://truetaste.in',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Refund & Cancellation Policy',
-        item: 'https://truetaste.in/refund-policy',
+        item: `${SITE_URL}/refund-policy`,
       },
     ],
   };

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Truck } from 'lucide-react';
 import { useCartStore } from '@/lib/cart';
+import { getPackSizeLabelById } from '@/lib/products';
 import { useCartDrawer } from '@/lib/cartDrawer';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { buildCartWhatsAppMessage, redirectToWhatsApp } from '@/lib/whatsapp';
@@ -167,7 +168,7 @@ export default function CartDrawer() {
                     <div className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-[#fdf6e9] flex-shrink-0">
                       <Image
                         src={item.image}
-                        alt={`${item.name} ${item.size}`}
+                        alt={`${item.name} ${getPackSizeLabelById(item.productId, item.size)}`}
                         fill
                         className="object-cover"
                         sizes="80px"
@@ -195,7 +196,7 @@ export default function CartDrawer() {
                           </button>
                         </div>
                         <p className="font-lato text-xs text-[#7a6b4e] mt-0.5">
-                          {item.size} pack • ₹{item.unitPrice} each
+                          {getPackSizeLabelById(item.productId, item.size)} pack • ₹{item.unitPrice} each
                         </p>
                       </div>
 

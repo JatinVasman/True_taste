@@ -2,105 +2,91 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { ArrowRight, ArrowLeft, Phone, Mail, Leaf, Check, ShoppingCart, Plus, Minus } from 'lucide-react';
 import AnimatedSection from '@/components/AnimatedSection';
 import ProductCard from '@/components/ProductCard';
 import ProductImageGallery from '@/components/ProductImageGallery';
-import { products, type Product } from '@/lib/products';
+import {
+  products,
+  getAvailableSizes,
+  getDefaultSize,
+  getPackBreakdown,
+  getPackImage,
+  getPackSizeLabel,
+  getPackWeight,
+  getProductGalleryItems,
+  type Product,
+  type ProductSize,
+} from '@/lib/products';
 import { useCartStore } from '@/lib/cart';
 import { useCartDrawer } from '@/lib/cartDrawer';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { buildProductWhatsAppMessage, redirectToWhatsApp } from '@/lib/whatsapp';
-
-type Size = '50g' | '100g' | '200g';
-
-const SIZES: Size[] = ['50g', '100g', '200g'];
-
-const SIZE_TO_INDEX: Record<Size, number> = {
-  '50g': 1,
-  '100g': 2,
-  '200g': 3,
-};
-
-const INDEX_TO_SIZE: Record<number, Size> = {
-  1: '50g',
-  2: '100g',
-  3: '200g',
-};
-
-function packImageFor(product: Product, size: Size): string {
-  const map: Record<Size, string> = {
-    '50g': product.packImage50g,
-    '100g': product.packImage100g,
-    '200g': product.packImage200g,
-  };
-  return map[size];
-}
 
 interface Props {
   product: Product;
 }
 
 export default function ProductDetailClient({ product }: Props) {
-  const router = useRouter();
-  const [selectedSize, setSelectedSize] = useState<Size>('100g');
+  const sizes = getAvailableSizes(product);
+  const galleryItems = getProductGalleryItems(product);
+  const [selectedSize, setSelectedSize] = useState<ProductSize>(() => getDefaultSize(product));
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [quantity, setQuantity] = useState<number>(1);
 
   const addItem = useCartStore((s) => s.addItem);
   const openCart = useCartDrawer((s) => s.openCart);
 
-  function handleSelectSize(s: Size) {
+  const unitPrice = product.pricing?.[selectedSize] ?? 0;
+  const selectedSizeLabel = getPackSizeLabel(product, selectedSize);
+
+  function handleSelectSize(s: ProductSize) {
     setSelectedSize(s);
-    setActiveImageIndex(SIZE_TO_INDEX[s]);
+    const idx = galleryItems.findIndex((item) => item.size === s);
+    if (idx >= 0) setActiveImageIndex(idx);
   }
 
   function handleGalleryIndexChange(idx: number) {
     setActiveImageIndex(idx);
-    if (INDEX_TO_SIZE[idx]) {
-      setSelectedSize(INDEX_TO_SIZE[idx]);
-    }
+    const size = galleryItems[idx]?.size;
+    if (size) setSelectedSize(size);
   }
 
   function handleAddToCart() {
-    if (!product.pricing) return;
+    if (!unitPrice) return;
     addItem({
       productId: product.id,
       slug: product.slug,
       name: product.name,
-      image: packImageFor(product, selectedSize),
+      image: getPackImage(product, selectedSize) ?? product.heroImage,
       size: selectedSize,
-      unitPrice: product.pricing[selectedSize],
+      unitPrice,
       quantity,
     });
     openCart();
   }
 
   function handleOrderOnWhatsApp() {
-    if (!product.pricing) {
-      const message = `Hello True Taste! 👋 I would like to enquire about ordering *${product.name}*.\n\nProduct: ${product.name}\nLink: ${typeof window !== 'undefined' ? window.location.href : ''}`;
+    if (!unitPrice) {
+      const message = `Hello Delhi Wally! 👋 I would like to enquire about ordering *${product.name}*.\n\nProduct: ${product.name}\nLink: ${typeof window !== 'undefined' ? window.location.href : ''}`;
       redirectToWhatsApp(message);
       return;
     }
     const message = buildProductWhatsAppMessage({
       name: product.name,
-      size: selectedSize,
+      size: selectedSizeLabel,
       quantity,
-      unitPrice: product.pricing[selectedSize],
+      unitPrice,
       slug: product.slug,
     });
     redirectToWhatsApp(message);
-  }
-
-  function handleBuyNow() {
-    handleOrderOnWhatsApp();
   }
 
   const otherProducts = products.filter((p) => p.id !== product.id).slice(0, 3);
   const categoryLabel =
     product.category === 'ground' ? 'Ground Spice'
       : product.category === 'whole' ? 'Whole Spice'
+      : product.category === 'combo' ? 'Daily Use Masala Combo'
       : 'Spice Blend';
 
   return (
@@ -182,6 +168,33 @@ export default function ProductDetailClient({ product }: Props) {
                 </div>
               </AnimatedSection>
 
+              {/* Included spices — combos only */}
+              {product.includedSpices && product.includedSpices.length > 0 && (
+                <AnimatedSection delay={0.32}>
+                  <div className="mb-8">
+                    <p className="font-lato text-xs font-bold uppercase tracking-wider text-[#2E5E2E] mb-3">
+                      Included in this Combo
+                    </p>
+                    <ul className="flex flex-wrap gap-2" aria-label="Included spices">
+                      {product.includedSpices.map((spice) => (
+                        <li
+                          key={spice}
+                          className="inline-flex items-center gap-1.5 font-lato font-bold text-xs rounded-full px-3.5 py-1.5"
+                          style={{
+                            background: `${product.spiceColor}10`,
+                            border: `1px solid ${product.spiceColor}26`,
+                            color: product.spiceColor,
+                          }}
+                        >
+                          <Check className="w-3 h-3" />
+                          {spice}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </AnimatedSection>
+              )}
+
               {/* Size + Pricing selector */}
               <AnimatedSection delay={0.35}>
                 <div className="mb-8">
@@ -192,14 +205,14 @@ export default function ProductDetailClient({ product }: Props) {
                   {product.pricing ? (
                     /* ── Premium price cards ── */
                     <div className="flex gap-3" role="group" aria-label="Select a size">
-                      {SIZES.map((s) => {
+                      {sizes.map((s) => {
                         const active = selectedSize === s;
                         return (
                           <button
                             key={s}
                             onClick={() => handleSelectSize(s)}
                             aria-pressed={active}
-                            aria-label={`${s} — ₹${product.pricing![s]}`}
+                            aria-label={`${getPackSizeLabel(product, s)} — ₹${product.pricing![s]}`}
                             style={{
                               flex: 1,
                               display: 'flex',
@@ -233,8 +246,19 @@ export default function ProductDetailClient({ product }: Props) {
                                 opacity: active ? 0.85 : 0.7,
                               }}
                             >
-                              {s}
+                              {getPackWeight(product, s)}
                             </span>
+                            {getPackBreakdown(product, s) && (
+                              <span
+                                style={{
+                                  fontFamily: "'Lato', sans-serif",
+                                  fontSize: '0.6rem',
+                                  opacity: active ? 0.75 : 0.6,
+                                }}
+                              >
+                                {getPackBreakdown(product, s)}
+                              </span>
+                            )}
                             <span
                               style={{
                                 fontFamily: "'Playfair Display', Georgia, serif",
@@ -265,15 +289,15 @@ export default function ProductDetailClient({ product }: Props) {
                   ) : (
                     /* ── Plain size pills (Garam Masala fallback) ── */
                     <div className="flex gap-3">
-                      {SIZES.map((s) => (
+                      {sizes.map((s) => (
                         <button
                           key={s}
                           className={`qty-pill ${selectedSize === s ? 'active' : ''}`}
                           onClick={() => handleSelectSize(s)}
                           aria-pressed={selectedSize === s}
-                          aria-label={`Select ${s} size`}
+                          aria-label={`Select ${getPackSizeLabel(product, s)} size`}
                         >
-                          {s}
+                          {getPackWeight(product, s)}
                         </button>
                       ))}
                     </div>
@@ -312,7 +336,7 @@ export default function ProductDetailClient({ product }: Props) {
                             letterSpacing: '0',
                           }}
                         >
-                          ₹{product.pricing[selectedSize]}
+                          ₹{unitPrice}
                           <span
                             style={{
                               fontFamily: "'Lato', sans-serif",
@@ -322,7 +346,7 @@ export default function ProductDetailClient({ product }: Props) {
                               marginLeft: '0.4rem',
                             }}
                           >
-                            / {selectedSize}
+                            / {selectedSizeLabel}
                           </span>
                         </p>
                       </div>
@@ -390,10 +414,10 @@ export default function ProductDetailClient({ product }: Props) {
                           background: 'linear-gradient(135deg, #25D366 0%, #128C7E 100%)',
                           boxShadow: '0 4px 18px rgba(37, 211, 102, 0.35)',
                         }}
-                        aria-label={`Order ${quantity} ${product.name} ${selectedSize} via WhatsApp`}
+                        aria-label={`Order ${quantity} ${product.name} ${selectedSizeLabel} via WhatsApp`}
                       >
                         <WhatsAppIcon className="w-5 h-5 fill-white flex-shrink-0" />
-                        <span>Order on WhatsApp • ₹{quantity * product.pricing[selectedSize]}</span>
+                        <span>Order on WhatsApp • ₹{quantity * unitPrice}</span>
                       </button>
 
                       <button
@@ -401,7 +425,7 @@ export default function ProductDetailClient({ product }: Props) {
                         onClick={handleAddToCart}
                         id={`add-to-cart-${product.slug}`}
                         className="btn-outline flex-1 justify-center py-3.5 text-xs sm:text-sm font-bold border-[#2E5E2E]/30 text-[#2E5E2E] hover:bg-[#2E5E2E]/5"
-                        aria-label={`Add ${quantity} ${product.name} ${selectedSize} to cart`}
+                        aria-label={`Add ${quantity} ${product.name} ${selectedSizeLabel} to cart`}
                       >
                         <ShoppingCart className="w-4 h-4" />
                         <span>Add to Cart</span>
@@ -481,6 +505,9 @@ export default function ProductDetailClient({ product }: Props) {
                   {product.ingredient}
                   {product.wholeSpices && product.wholeSpices.length > 0 && (
                     <span> ({product.wholeSpices.join(', ')})</span>
+                  )}
+                  {product.includedSpices && product.includedSpices.length > 0 && (
+                    <span> — {product.includedSpices.join(', ')}</span>
                   )}
                 </p>
               </div>

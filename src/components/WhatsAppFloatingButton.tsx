@@ -8,13 +8,13 @@ export default function WhatsAppFloatingButton() {
   const [hovered, setHovered] = useState(false);
 
   const defaultMessage =
-    'Hello True Taste! 👋 I would like to enquire about your spices / place an order.';
+    'Hello Delhi Wally! 👋 I would like to enquire about your spices / place an order.';
   const whatsappUrl = getWhatsAppUrl(defaultMessage, DEFAULT_WHATSAPP_PHONE);
 
   return (
     <aside
       className="fixed bottom-6 right-6 z-40 flex items-center gap-3 select-none"
-      aria-label="Contact True Taste via WhatsApp"
+      aria-label="Contact Delhi Wally via WhatsApp"
     >
       {/* Tooltip / Pill */}
       <div

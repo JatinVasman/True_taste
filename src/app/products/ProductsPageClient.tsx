@@ -13,6 +13,7 @@ const FILTERS: { label: string; value: ProductCategory }[] = [
   { label: 'Ground Spices', value: 'ground' },
   { label: 'Whole Spices', value: 'whole' },
   { label: 'Blends', value: 'blend' },
+  { label: 'Daily Use Masala Combos', value: 'combo' },
 ];
 
 export default function ProductsPageClient() {

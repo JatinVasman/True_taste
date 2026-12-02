@@ -48821,37 +48821,6 @@ export function getCityBySlug(slug: string): CityData | undefined {
   return cityBySlugMap.get(slug);
 }
 
-export function getAllCitySlugs(): string[] {
-  return cities.map((c) => c.slug);
-}
-
-export function getCitiesByTier(tier: 'Tier 1' | 'Tier 2' | 'Tier 3'): CityData[] {
-  return cities.filter((c) => c.tier === tier);
-}
-
-export function getCitiesByState(state: string): CityData[] {
-  return cities.filter((c) => c.state.toLowerCase() === state.toLowerCase());
-}
-
 export function getAllStates(): string[] {
   return Array.from(new Set(cities.map((c) => c.state))).sort();
 }
-
-export const featuredFooterCities = [
-  'delhi',
-  'mumbai',
-  'bengaluru',
-  'hyderabad',
-  'chennai',
-  'kolkata',
-  'pune',
-  'ahmedabad',
-  'jaipur',
-  'lucknow',
-  'noida',
-  'gurugram',
-  'indore',
-  'chandigarh',
-  'surat',
-  'kochi',
-];
